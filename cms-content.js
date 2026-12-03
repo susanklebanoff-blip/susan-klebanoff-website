@@ -58,32 +58,21 @@
         const a = data.available || {};
         const title = document.querySelector('.page-hero h1');
         const gallery = document.querySelector('.available-gallery');
-        if (title) title.textContent = a.page_title || 'Shop';
-        if (gallery && Array.isArray(a.works)) {
-          gallery.innerHTML = a.works.map(work => {
-            const title = esc(work.title);
-            const paypalLink = typeof work.paypal_checkout_url === 'string' &&
-              /^https:\/\/www\.paypal\.com\/ncp\/payment\/[A-Z0-9]+(?:\?[^\s#]*)?$/i.test(work.paypal_checkout_url)
-              ? work.paypal_checkout_url
-              : '';
-            let purchase = '<a class="button" href="contact.html" aria-label="Inquire about ' +
-              title + '">Inquire to purchase</a>';
-
-            if (work.sold === true) {
-              purchase = '<p><strong>Sold</strong></p>';
-            } else if (paypalLink && typeof work.price === 'string' && work.price.trim()) {
-              purchase = '<p><strong>' + esc(work.price) + '</strong></p>' +
-                '<a class="button" href="' + esc(paypalLink) + '" aria-label="Buy ' +
-                title + ' with PayPal">Buy with PayPal</a>';
-            }
-
-            return '<article class="work-card">' +
-              '<div class="art-image"><img src="' + esc(work.image) + '" alt="' + title + '"></div>' +
-              '<div class="meta"><h3>' + title + '</h3>' +
-              '<p>' + esc(work.details || '') + '</p>' +
-              '<p>' + esc(work.medium || '') + '</p>' + purchase + '</div>' +
-            '</article>';
-          }).join('');
+        if (title) title.textContent = a.page_title || 'Available';
+        const phone = data.contact || {};
+        if (gallery && Array.isArray(a.works) && /^\+?[0-9]+$/.test(phone.phone_link || '') && phone.phone_display) {
+          gallery.innerHTML = (a.works || []).map(w =>
+            '<article class="work-card">' +
+              '<div class="art-image"><img src="' + esc(w.image) + '" alt="' + esc(w.title) + '"></div>' +
+              '<div class="meta"><h3>' + esc(w.title) + '</h3>' +
+              '<p>' + esc(w.details || '') + '</p>' +
+              '<p>' + esc(w.medium || '') + '</p>' +
+              '<p><strong>Price on request</strong></p>' +
+              '<a class="button" href="tel:' + esc(phone.phone_link) + '" aria-label="Call ' +
+              esc(phone.phone_display) + ' for the price of ' + esc(w.title) + '">Call ' +
+              esc(phone.phone_display) + '</a></div>' +
+            '</article>'
+          ).join('');
         }
       }
 
